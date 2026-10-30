@@ -1,0 +1,9 @@
+// This is a background tool, not a desktop window. Each caller owns an engine.
+export function mount(){throw Error('FFmpeg is a background tool, not an application window.');}
+export function createFFmpeg(){
+ let worker=null,closed=false,next=0,tail=Promise.resolve();const pending=new Map();
+ function start(){if(worker)return;worker=new Worker(new URL('./workers/engine.mjs',import.meta.url),{type:'module'});worker.onmessage=({data})=>{const task=pending.get(data.id);if(!task)return;pending.delete(data.id);data.error?task.reject(Error(data.error)):task.resolve(data.output);};worker.onerror=()=>close('FFmpeg worker failed.');}
+ function close(reason='FFmpeg tool closed.'){if(closed)return;closed=true;worker?.terminate();worker=null;for(const task of pending.values())task.reject(Error(reason));pending.clear();}
+ function run({input=null,inputName='input',outputName,args,timeout=120000}={}){if(closed)return Promise.reject(Error('FFmpeg tool closed.'));if(!Array.isArray(args)||args.length>128||args.some(x=>typeof x!=='string'||x.length>4096)||typeof outputName!=='string'||!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)?$/.test(outputName)||typeof inputName!=='string'||!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)?$/.test(inputName)||inputName===outputName||input!==null&&!(input instanceof Uint8Array)||input?.byteLength>128*1024*1024||!Number.isInteger(timeout)||timeout<1||timeout>600000)return Promise.reject(Error('Invalid FFmpeg request.'));const operation=tail.then(()=>{if(closed)throw Error('FFmpeg tool closed.');start();return new Promise((resolve,reject)=>{const id=++next;pending.set(id,{resolve,reject});worker.postMessage({id,input:input&&Uint8Array.from(input),inputName,outputName,args,timeout});});});tail=operation.catch(()=>{});return operation;}
+ return Object.freeze({run,dispose:()=>close()});
+}
