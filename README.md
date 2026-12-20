@@ -1,5 +1,7 @@
 # FFmpeg background tool
 
+[Convert a recording in Files with browser QCodex 0.179](docs/browser-qcodex-179.md) covers the browser controls, tested formats and signed release status.
+
 This is an on-demand browser tool for other desktop apps, not a window or a
 server process. Applications obtain it through `await host.tools.createFFmpeg()`;
 opening an app or menu does not download FFmpeg's WebAssembly engine. Each caller
@@ -19,5 +21,5 @@ code; its license notice is packaged with the bundle. The project's source and
 build configuration are available at https://github.com/ffmpegwasm/ffmpeg.wasm
 and FFmpeg source is available at https://ffmpeg.org/download.html. Review the
 corresponding-source and third-party obligations before public distribution.
-Install with `npm ci --prefix apps/system/ffmpeg --ignore-scripts` before
+Install with `npm ci --ignore-scripts` from this repository’s root before
 building. Generated binaries and installed dependencies stay out of Git.
