@@ -1,6 +1,12 @@
 # Convert audio in WebOS Files with browser QCodex 0.179
 
-**20 December 2026 · Offered on ksu.codes, tested in isolation.** The signed ARM64 browser in release `e0108600` offered `convert_audio` and `open_document` under `mcp__files`. The conversion is one of 28 app functions in that release. The full review has 274. A live model conversion and a fresh signed download still need verification.
+## Verified signed audio conversion
+
+On 21 December 2026, [ksu.codes](https://ksu.codes/) ran browser QCodex 0.179.0 on viewer `daa756588e8b`. Qwen4 on R730 used `mcp__files__convert_audio` once for WAV to FLAC and once for FLAC to a new WAV. It reported the duration and sample rate correctly both times. The two turns and chat title used five requests and settled at 5,238 CC for this example.
+
+The input was a generated 2.5-second, 16-bit stereo signal at 48 kHz. A fresh browser reopened both copies. Independent decoding matched all 120,000 stereo frames in each file. The final WAV and untouched input were identical byte for byte. Play and Pause worked on both outputs. The browser was muted, so this check measured playback progress without evaluating speaker quality.
+
+A separate manual test cancelled a preview in each direction, checked that no file had appeared, then repeated the conversion and saved a new copy. Neither manual conversion nor the separate reopen used a model request.
 
 ## Convert a recording by hand
 
@@ -10,7 +16,7 @@
 
 Use 16-bit PCM WAV or 16-bit FLAC with one or two channels and a supported sample rate such as 44.1 or 48 kHz. FLAC needs a sample checksum. Files limits input and output to 16 MiB each and decoded audio to 15 MiB. It preserves the sample rate and omits metadata. The command covers only these two audio formats.
 
-## Try the offered tool
+## Ask QCodex to convert a copy
 
 With a disposable recording in the Audio folder, ask signed-in QCodex for a new copy.
 
@@ -30,4 +36,4 @@ The [engine](../index.mjs) creates a [worker](../workers/engine.mjs) on demand u
 
 Eight isolated Chromium sessions covered manual and scripted controls, desktop and touch emulation, Intel hardware and SwiftShader software rendering. A stereo 48 kHz clip lasted 1.375 seconds. WAV to FLAC and back preserved all 132,000 sample values and the original file. Browser playback passed. These renderer checks describe the browser environment. The worker converts audio in WebAssembly.
 
-Physical phones, general video conversion, production storage, natural-language model behavior and billing remain unverified for this workflow.
+These checks cover short lossless audio files. Physical phones and general video conversion remain untested here.
